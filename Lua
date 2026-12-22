@@ -1,0 +1,260 @@
+-- CoralProtect | FPS Booster & Performance Counter UI
+local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
+local Lighting = game:GetService("Lighting")
+local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Hapus UI lama jika di-execute ulang
+local oldUI = CoreGui:FindFirstChild("CoralFPSBoosterUI") or LocalPlayer:WaitForChild("PlayerGui"):FindFirstChild("CoralFPSBoosterUI")
+if oldUI then oldUI:Destroy() end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "CoralFPSBoosterUI"
+ScreenGui.ResetOnSpawn = false
+local ok = pcall(function() ScreenGui.Parent = CoreGui end)
+if not ok then ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+
+-- Main Frame (Draggable)
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 235, 0, 215)
+MainFrame.Position = UDim2.new(1, -250, 0, 50)
+MainFrame.BackgroundColor3 = Color3.fromRGB(16, 22, 26)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 8)
+MainCorner.Parent = MainFrame
+
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Color = Color3.fromRGB(0, 210, 190)
+MainStroke.Thickness = 1.2
+MainStroke.Transparency = 0.35
+MainStroke.Parent = MainFrame
+
+-- Header
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 32)
+Header.BackgroundColor3 = Color3.fromRGB(22, 30, 36)
+Header.BorderSizePixel = 0
+Header.Parent = MainFrame
+
+local HeaderCorner = Instance.new("UICorner")
+HeaderCorner.CornerRadius = UDim.new(0, 8)
+HeaderCorner.Parent = Header
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -65, 1, 0)
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "Coral FPS Booster"
+Title.TextColor3 = Color3.fromRGB(0, 235, 215)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 13
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+
+-- Tombol Minimize (-)
+local MinBtn = Instance.new("TextButton")
+MinBtn.Size = UDim2.new(0, 24, 0, 22)
+MinBtn.Position = UDim2.new(1, -54, 0, 5)
+MinBtn.BackgroundColor3 = Color3.fromRGB(35, 48, 56)
+MinBtn.Text = "-"
+MinBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.TextSize = 14
+MinBtn.Parent = Header
+
+local MinCorner = Instance.new("UICorner")
+MinCorner.CornerRadius = UDim.new(0, 4)
+MinCorner.Parent = MinBtn
+
+-- Tombol Close (X)
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 24, 0, 22)
+CloseBtn.Position = UDim2.new(1, -27, 0, 5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 55, 65)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 12
+CloseBtn.Parent = Header
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 4)
+CloseCorner.Parent = CloseBtn
+
+-- Live FPS & Ping Display Bar
+local StatsBar = Instance.new("Frame")
+StatsBar.Size = UDim2.new(1, -20, 0, 28)
+StatsBar.Position = UDim2.new(0, 10, 0, 40)
+StatsBar.BackgroundColor3 = Color3.fromRGB(11, 16, 19)
+StatsBar.BorderSizePixel = 0
+StatsBar.Parent = MainFrame
+
+local StatsCorner = Instance.new("UICorner")
+StatsCorner.CornerRadius = UDim.new(0, 6)
+StatsCorner.Parent = StatsBar
+
+local StatsLabel = Instance.new("TextLabel")
+StatsLabel.Size = UDim2.new(1, 0, 1, 0)
+StatsLabel.BackgroundTransparency = 1
+StatsLabel.Font = Enum.Font.Code
+StatsLabel.TextSize = 13
+StatsLabel.TextColor3 = Color3.fromRGB(0, 235, 215)
+StatsLabel.Text = "FPS: -- | PING: --ms"
+StatsLabel.Parent = StatsBar
+
+-- Container Tombol Booster
+local Body = Instance.new("Frame")
+Body.Size = UDim2.new(1, -20, 0, 132)
+Body.Position = UDim2.new(0, 10, 0, 74)
+Body.BackgroundTransparency = 1
+Body.Parent = MainFrame
+
+local Layout = Instance.new("UIListLayout")
+Layout.Padding = UDim.new(0, 6)
+Layout.Parent = Body
+
+local function CreateActionBtn(text, color, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 28)
+    btn.BackgroundColor3 = color
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamSemibold
+    btn.TextSize = 12
+    btn.Parent = Body
+
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, 5)
+    c.Parent = btn
+
+    btn.MouseButton1Click:Connect(function()
+        callback(btn)
+    end)
+    return btn
+end
+
+-- 1. Boost FPS (Potato Mode / Hapus Tekstur & Efek Berat)
+CreateActionBtn("Boost FPS (Low Graphics)", Color3.fromRGB(0, 145, 135), function(btn)
+    btn.Text = "Boosting..."
+    Lighting.GlobalShadows = false
+    Lighting.FogEnd = 9e9
+    settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("BasePart") then
+            obj.Material = Enum.Material.SmoothPlastic
+            obj.Reflectance = 0
+        elseif obj:IsA("Decal") or obj:IsA("Texture") then
+            obj.Transparency = 1
+        elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Smoke") or obj:IsA("Fire") or obj:IsA("Sparkles") then
+            obj.Enabled = false
+        elseif obj:IsA("MeshPart") then
+            obj.TextureID = ""
+        end
+    end
+
+    for _, eff in ipairs(Lighting:GetChildren()) do
+        if eff:IsA("PostEffect") or eff:IsA("BloomEffect") or eff:IsA("BlurEffect") or eff:IsA("SunRaysEffect") or eff:IsA("ColorCorrectionEffect") then
+            eff.Enabled = false
+        end
+    end
+    btn.Text = "Boost FPS: AKTIF"
+    btn.BackgroundColor3 = Color3.fromRGB(25, 110, 75)
+end)
+
+-- 2. Matikan Bayangan & Lighting Berat
+local shadowsOff = false
+CreateActionBtn("Shadows & Fog: ON", Color3.fromRGB(30, 42, 48), function(btn)
+    shadowsOff = not shadowsOff
+    Lighting.GlobalShadows = not shadowsOff
+    if shadowsOff then
+        Lighting.FogEnd = 9e9
+        btn.Text = "Shadows & Fog: OFF"
+        btn.BackgroundColor3 = Color3.fromRGB(0, 130, 120)
+    else
+        btn.Text = "Shadows & Fog: ON"
+        btn.BackgroundColor3 = Color3.fromRGB(30, 42, 48)
+    end
+end)
+
+-- 3. Sembunyikan Karakter Player Lain (Anti-Lag Keramaian)
+local hidePlayers = false
+CreateActionBtn("Hide Other Players: OFF", Color3.fromRGB(30, 42, 48), function(btn)
+    hidePlayers = not hidePlayers
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.Character then
+            for _, part in ipairs(plr.Character:GetDescendants()) do
+                if part:IsA("BasePart") or part:IsA("Decal") then
+                    part.LocalTransparencyModifier = hidePlayers and 1 or 0
+                end
+            end
+        end
+    end
+    if hidePlayers then
+        btn.Text = "Hide Other Players: ON"
+        btn.BackgroundColor3 = Color3.fromRGB(0, 130, 120)
+    else
+        btn.Text = "Hide Other Players: OFF"
+        btn.BackgroundColor3 = Color3.fromRGB(30, 42, 48)
+    end
+end)
+
+-- 4. Unlock FPS Cap
+CreateActionBtn("Unlock FPS (Max)", Color3.fromRGB(30, 42, 48), function(btn)
+    if setfpscap then
+        setfpscap(999)
+        btn.Text = "FPS Cap: UNLOCKED"
+        btn.BackgroundColor3 = Color3.fromRGB(25, 110, 75)
+    else
+        btn.Text = "Executor Gak Support Cap"
+        btn.BackgroundColor3 = Color3.fromRGB(140, 50, 50)
+    end
+end)
+
+-- Logic Minimize & Close
+local minimized = false
+MinBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    Body.Visible = not minimized
+    MainFrame.Size = minimized and UDim2.new(0, 235, 0, 74) or UDim2.new(0, 235, 0, 215)
+    MinBtn.Text = minimized and "+" or "-"
+end)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- Live FPS & Ping Loop
+local frameCount = 0
+local lastUpdate = tick()
+RunService.RenderStepped:Connect(function()
+    frameCount = frameCount + 1
+    local now = tick()
+    if now - lastUpdate >= 0.5 then
+        local fps = math.floor(frameCount / (now - lastUpdate))
+        local ping = 0
+        pcall(function()
+            ping = math.floor(Stats.Network.ServerStatsItem["Data Ping"]:GetValue())
+        end)
+
+        if fps >= 45 then
+            StatsLabel.TextColor3 = Color3.fromRGB(0, 235, 215)
+        elseif fps >= 25 then
+            StatsLabel.TextColor3 = Color3.fromRGB(255, 200, 60)
+        else
+            StatsLabel.TextColor3 = Color3.fromRGB(255, 75, 85)
+        end
+
+        StatsLabel.Text = string.format("FPS: %d | PING: %dms", fps, ping)
+        frameCount = 0
+        lastUpdate = now
+    end
+end)
